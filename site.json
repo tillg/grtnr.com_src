@@ -29,7 +29,7 @@
     "enabled": false,
     "target_languages": ["de", "fr"],
     "exclude_categories": ["recipes"],
-    "exclude_paths": ["/pages/impressum/"]
+    "exclude_paths": ["/pages/impressum/", "/pages/claude-yt"]
   },
   "multilingual": {
     "enabled": true,
