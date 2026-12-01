@@ -158,7 +158,7 @@ content/articles/2025-01-01-example/
 
 Environment override: `GARTEN_TRANSLATION__ENABLED=true`
 
-**Only existing languages are published.** An item gets a `/<lang>/` page only for its source language and the languages of its existing translation files; untranslated items are not copied under other languages (no fallback). Source language = frontmatter `lang:` (e.g. `lang: de` in the Impressum) > `source_language` in a translation file > `default_lang`. Root URLs (`/<slug>/`) are always published. Links and menu entries on a `/<lang>/` page to an item missing in that language point to its root URL; a language without any article is not rendered. If translation fails (e.g. OpenAI billing), `inv translate` only prints a warning (plus a `::warning::` in GitHub Actions) and the build/deploy continues. A failed language detection never writes a translation file.
+**Translation failures never block the deploy.** If translation fails (e.g. OpenAI billing), `inv translate` only prints a warning (plus a `::warning::` in GitHub Actions) and the build continues; untranslated items are shown in their original language under every `/<lang>/`. A failed language detection never writes a translation file.
 
 **IMPORTANT: Never edit translation files in `extensions/` directories.** They are auto-generated at build time from the original content files. Only edit the original source `.md` file — translations will be regenerated automatically.
 

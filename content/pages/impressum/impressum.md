@@ -2,7 +2,6 @@
 layout: page
 title: Impressum
 slug: impressum
-lang: de
 date: 2025-04-29
 ---
 

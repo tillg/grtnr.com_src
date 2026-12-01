@@ -60,8 +60,4 @@ status: published
 
 - Add frontmatter validation to the build pipeline (missing dates, malformed tags, unquoted emoji, stray brackets)
 
-### 2026-12-01
-
-- Articles and pages now appear under a language (e.g. /de/) only if they really exist in that language, so there are no more untranslated copies; the language switcher only offers languages that exist for the current page
-
 Fo a more detailed view, check my [commit history](https://github.com/tillg/grtnr.com_src/commits/main/).

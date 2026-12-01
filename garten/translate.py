@@ -107,8 +107,8 @@ def report_translation_failures(stats: dict) -> None:
     if not failed:
         return
     msg = (
-        f"{failed} translation(s) failed - affected items are published only "
-        f"in the languages they already exist in"
+        f"{failed} translation(s) failed - affected items are shown in their "
+        f"original language"
     )
     print(f"WARNING: {msg}")
     if os.environ.get("GITHUB_ACTIONS") == "true":

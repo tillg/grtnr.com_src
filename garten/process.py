@@ -265,7 +265,6 @@ def _process_translation(item: dict, lang: str, translation_path: str) -> dict |
         "translator": meta.get("translator", ""),
         "translate_date": meta.get("translate_date", ""),
         "translation": meta.get("translation", lang),
-        "source_language": meta.get("source_language", ""),
     }
 
 
