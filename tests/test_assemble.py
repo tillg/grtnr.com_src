@@ -18,6 +18,8 @@ from garten.assemble import (
     build_tag_map,
     build_translated_links,
     filter_articles_for_index,
+    get_available_languages,
+    get_source_language,
     generate_multilingual_urls,
     generate_urls,
     load_menu_translations,
@@ -687,12 +689,12 @@ class TestBuildPerLanguageContent:
                 tags=["tech"],
             )
         ]
-        articles[0]["translations"] = {}
+        articles[0]["translations"] = {"de": {"content": "<p>Hallo</p>"}}
         articles[0]["translation_files"] = {}
         articles[0]["content"] = "<p>Hello</p>"
 
         pages = [_make_page(slug="about")]
-        pages[0]["translations"] = {}
+        pages[0]["translations"] = {"de": {"content": "<p>Ueber</p>"}}
         pages[0]["translation_files"] = {}
         pages[0]["content"] = "<p>About</p>"
 
@@ -709,7 +711,7 @@ class TestBuildPerLanguageContent:
 
     def test_lang_articles_have_prefixed_urls(self):
         articles = [_make_article(slug="test", date="2025-01-01T00:00:00")]
-        articles[0]["translations"] = {}
+        articles[0]["translations"] = {"de": {"content": "<p>Hallo</p>"}}
         articles[0]["translation_files"] = {}
         articles[0]["content"] = "<p>Hello</p>"
 
@@ -752,7 +754,7 @@ class TestBuildPerLanguageContent:
             for i in range(15)
         ]
         for a in articles:
-            a["translations"] = {}
+            a["translations"] = {"de": {"content": f"<p>{a['slug']} de</p>"}}
             a["translation_files"] = {}
             a["content"] = f"<p>{a['slug']}</p>"
 
@@ -813,13 +815,18 @@ class TestAssembleMultilingualIntegration:
     def test_articles_have_multilingual_urls(self, site):
         for art in site["articles"]:
             assert "multilingual_urls" in art
-            assert len(art["multilingual_urls"]) == 3
+            # Only languages the article really exists in (source + translations)
+            expected = {art["source_language"]} | set(art["translations"])
+            assert set(art["multilingual_urls"]) == expected & set(site["languages"])
 
     def test_articles_have_language_links(self, site):
         for art in site["articles"]:
             assert "language_links" in art
-            # Should have links for non-default languages
-            assert len(art["language_links"]) == 2
+            # Links only for available non-default languages
+            expected = ({art["source_language"]} | set(art["translations"])) - {"en"}
+            assert {l["code"] for l in art["language_links"]} == expected & set(
+                site["languages"]
+            )
 
     def test_has_menu_translations(self, site):
         assert "menu_translations" in site
@@ -851,3 +858,159 @@ class TestAssembleMultilingualIntegration:
         assert len(crowdsourcing) == 1
         # Should use the original German content (no DE translation exists)
         assert crowdsourcing[0]["translation"] is False
+
+
+# ---------------------------------------------------------------------------
+# Only publish the languages an item really exists in
+# ---------------------------------------------------------------------------
+
+LANGS = ["en", "de", "fr"]
+CFG = {"categories_in_index": [], "default_pagination": 10}
+
+
+def _item(maker, slug, translations=None, source_language="", **kw):
+    item = maker(slug=slug, **kw)
+    item["translations"] = translations or {}
+    item["translation_files"] = {}
+    item["content"] = f'<p>{slug}</p><a href="/impressum/">i</a>'
+    if source_language:
+        item["source_language"] = source_language
+    return item
+
+
+def _trans(source_language="en"):
+    return {"content": "<p>t</p>", "source_language": source_language}
+
+
+class TestSourceAndAvailableLanguages:
+    def test_default_lang_when_nothing_known(self):
+        assert get_source_language(_item(_make_page, "p"), "en") == "en"
+
+    def test_frontmatter_lang_wins(self):
+        item = _item(_make_page, "p", {"en": _trans("fr")}, source_language="de")
+        assert get_source_language(item, "en") == "de"
+
+    def test_source_language_from_translation_file(self):
+        item = _item(_make_page, "p", {"en": _trans("de")})
+        assert get_source_language(item, "en") == "de"
+
+    def test_available_is_source_plus_translations(self):
+        item = _item(_make_page, "p", {"de": _trans("en")})
+        assert get_available_languages(item, LANGS, "en") == ["en", "de"]
+
+    def test_german_source_without_translations(self):
+        item = _item(_make_page, "impressum", source_language="de")
+        assert get_available_languages(item, LANGS, "en") == ["de"]
+
+    def test_languages_outside_site_config_ignored(self):
+        item = _item(_make_page, "p", {"es": _trans("en")})
+        assert get_available_languages(item, LANGS, "en") == ["en"]
+
+
+class TestOnlyAvailableLanguagesPublished:
+    def _per_lang(self):
+        translated = _item(
+            _make_article, "translated", {"de": _trans()}, date="2025-01-02T00:00:00",
+            tags=["tech"],
+        )
+        plain = _item(
+            _make_article, "plain", date="2025-01-01T00:00:00", tags=["tech"]
+        )
+        impressum = _item(_make_page, "impressum", source_language="de")
+        manifest = _make_manifest(articles=[translated, plain], pages=[impressum])
+        generate_urls(manifest)
+        return build_per_language_content(manifest, LANGS, "en", CFG), manifest
+
+    def test_untranslated_article_has_no_de_copy(self):
+        per_lang, _ = self._per_lang()
+        assert [a["slug"] for a in per_lang["de"]["articles"]] == ["translated"]
+
+    def test_translated_article_has_de_copy_with_translation(self):
+        per_lang, _ = self._per_lang()
+        assert per_lang["de"]["articles"][0]["translation"] == "de"
+
+    def test_untranslated_article_absent_from_de_index_and_tags(self):
+        per_lang, _ = self._per_lang()
+        de = per_lang["de"]
+        listed = [a["slug"] for p in de["pagination"] for a in p["articles"]]
+        assert listed == ["translated"]
+        tagged = [a["slug"] for arts in de["tag_map"].values() for a in arts]
+        assert tagged == ["translated"]
+
+    def test_source_language_page_is_published_in_its_language_only(self):
+        per_lang, _ = self._per_lang()
+        assert [p["slug"] for p in per_lang["de"]["pages"]] == ["impressum"]
+        assert "en" in per_lang and per_lang["en"]["pages"] == []
+
+    def test_language_without_articles_not_built(self):
+        per_lang, _ = self._per_lang()
+        assert "fr" not in per_lang
+
+    def test_item_language_metadata_only_lists_available(self):
+        _, manifest = self._per_lang()
+        generate_multilingual_urls(
+            manifest["articles"] + manifest["pages"], LANGS, "en"
+        )
+        translated, plain = manifest["articles"]
+        assert set(translated["multilingual_urls"]) == {"en", "de"}
+        assert set(plain["multilingual_urls"]) == {"en"}
+
+    def test_root_urls_always_kept(self):
+        _, manifest = self._per_lang()
+        assert [a["url"] for a in manifest["articles"]] == ["translated/", "plain/"]
+        assert manifest["pages"][0]["url"] == "impressum/"
+
+    def test_link_to_unavailable_item_points_to_root(self):
+        translated = _item(_make_article, "translated", {"de": _trans()},
+                           date="2025-01-02T00:00:00")
+        translated["translations"]["de"]["content"] = (
+            '<a href="/plain/">a</a><a href="/translated/">b</a>'
+            '<a href="/tags/">c</a>'
+        )
+        plain = _item(_make_article, "plain", date="2025-01-01T00:00:00")
+        manifest = _make_manifest(articles=[translated, plain])
+        generate_urls(manifest)
+        per_lang = build_per_language_content(manifest, LANGS, "en", CFG)
+        html = per_lang["de"]["articles"][0]["content"]
+        assert 'href="/plain/"' in html
+        assert 'href="/de/translated/"' in html
+        assert 'href="/de/tags/"' in html
+
+    def test_source_language_copy_uses_original_content(self):
+        art = _item(_make_article, "hallo", {"en": _trans("de")},
+                    date="2025-01-01T00:00:00")
+        art["content"] = "<p>Original deutsch</p>"
+        manifest = _make_manifest(articles=[art])
+        generate_urls(manifest)
+        per_lang = build_per_language_content(manifest, LANGS, "en", CFG)
+        assert "Original deutsch" in per_lang["de"]["articles"][0]["content"]
+        assert per_lang["de"]["articles"][0]["translation"] is False
+
+
+class TestPrefixAndMenuFallbacks:
+    def test_prefix_leaves_unavailable_item_at_root(self):
+        html = '<a href="/impressum/">i</a><a href="/about/">a</a>'
+        result = prefix_internal_links(
+            html, "de", LANGS, "en", item_languages={"impressum": {"de"}, "about": {"en"}}
+        )
+        assert 'href="/de/impressum/"' in result
+        assert 'href="/about/"' in result
+
+    def test_menu_link_to_unavailable_item_points_to_root(self):
+        links = [["Topics", "/tags"], ["Impressum", "/impressum"], ["About", "/about"]]
+        result = build_translated_links(
+            links, "fr", {}, "en", item_languages={"impressum": {"de"}, "about": {"en", "fr"}}
+        )
+        assert [r[1] for r in result] == ["/fr/tags", "/impressum", "/fr/about"]
+
+    def test_assemble_menu_and_hreflang_real_content(self, cfg):
+        from garten.assemble import assemble
+        from garten.discover import discover
+        from garten.process import process
+
+        manifest = discover(cfg)
+        process(manifest, cfg)
+        site = assemble(manifest, cfg)
+        impressum = [p for p in site["pages"] if p["slug"] == "impressum"][0]
+        assert set(impressum["multilingual_urls"]) == {"de"}
+        assert site["item_languages"]["impressum"] == {"de"}

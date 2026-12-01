@@ -113,8 +113,15 @@
             </button>
             <div class="language-menu" id="languageMenu">
               {% set current_lang = current_language or 'en' %}
+              {% if article is defined and article.multilingual_urls %}
+                {% set available_langs = article.multilingual_urls.keys()|list %}
+              {% elif page is defined and page.multilingual_urls %}
+                {% set available_langs = page.multilingual_urls.keys()|list %}
+              {% else %}
+                {% set available_langs = PUBLISHED_LANGUAGES or ['en', 'de', 'fr'] %}
+              {% endif %}
               {% for lang in ['en', 'de', 'fr'] %}
-                {% if lang != current_lang %}
+                {% if lang != current_lang and lang in available_langs %}
                   <a href="#" class="language-option" data-lang="{{ lang }}" onclick="switchLanguage('{{ lang }}')">
                     {% if lang == 'en' %}English
                     {% elif lang == 'de' %}Deutsch

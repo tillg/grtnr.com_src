@@ -184,8 +184,9 @@ The garten pipeline processes content through 4 phases, each an independent Pyth
 #### Phase 3: Assemble (`garten/assemble.py`)
 
 - Generate URLs for all content (`{slug}/`, `recipes/{slug}/`)
-- Generate multilingual URLs (`/{lang}/{slug}/`)
-- Prefix internal links with language codes for non-default-language content
+- Resolve each item's available languages (source language + existing translation files)
+- Generate multilingual URLs (`/{lang}/{slug}/`) for available languages only
+- Prefix internal links with language codes; links to items missing in that language stay at the root URL
 - Build tag and category groupings per language
 - Build pagination per language
 - Build translated menu and language switcher data
@@ -277,8 +278,8 @@ class TranslationService:
     def translate_content(self, content: str, source_lang: str, target_lang: str) -> str:
         """Translate markdown content while preserving structure"""
 
-    def detect_language(self, content: str) -> str:
-        """Detect source language of content"""
+    def detect_language(self, content: str, strict: bool = False) -> str:
+        """Detect source language of content (strict=True raises on API failure)"""
 ```
 
 #### Key Features
@@ -412,7 +413,9 @@ logger.error("Failed to process")       # Red
 - **Navigation**: Context-aware sidebar navigation
 
 ### Multilingual Features
-- **Language-prefixed URLs**: `/de/slug/`, `/fr/slug/`
+- **Language-prefixed URLs**: `/de/slug/`, `/fr/slug/` - only for languages an item really exists in (no fallback copies of untranslated items); root URLs `/slug/` are always published
+- **Source language**: frontmatter `lang:` > `source_language` of a translation file > `default_lang`; available languages = source + translation files
+- **Translation failures never block the build**: `inv translate` warns instead of failing; untranslated items are published only in their own language
 - **Root redirect**: Auto-detects browser language
 - **Language switcher**: Globe button in sidebar
 - **Per-language pagination**: Independent article counts per language

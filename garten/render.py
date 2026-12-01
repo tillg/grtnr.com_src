@@ -832,6 +832,7 @@ def render(site: dict, cfg: dict) -> None:
     languages = site.get("languages", [cfg.get("default_lang", "en")])
     default_lang = site.get("default_lang", cfg.get("default_lang", "en"))
     menu_translations = site.get("menu_translations", {})
+    published_languages = site.get("published_languages", languages)
 
     # Clean output directory
     if output_path.exists():
@@ -843,6 +844,7 @@ def render(site: dict, cfg: dict) -> None:
 
     # Build global context
     global_ctx = build_global_context(cfg)
+    global_ctx["PUBLISHED_LANGUAGES"] = published_languages
 
     # Build tag object lookup
     tag_objects = _build_tag_object_map(site["tag_map"])
@@ -924,7 +926,11 @@ def render(site: dict, cfg: dict) -> None:
 
             # Translate menu links
             translated_links = build_translated_links(
-                links, lang, menu_translations, default_lang
+                links,
+                lang,
+                menu_translations,
+                default_lang,
+                site.get("item_languages"),
             )
 
             lang_ctx = {

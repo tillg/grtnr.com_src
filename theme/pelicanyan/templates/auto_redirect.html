@@ -64,7 +64,7 @@
 
     <script>
         // Supported languages
-        const supportedLanguages = ['en', 'de', 'fr'];
+        const supportedLanguages = {{ (PUBLISHED_LANGUAGES or ['en', 'de', 'fr'])|tojson }};
         const defaultLanguage = 'en';
 
         function detectBrowserLanguage() {

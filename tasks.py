@@ -285,7 +285,7 @@ def livereload(c):
 @task
 def translate(c, dry_run=False, force=False):
     """Generate or regenerate translations for all content."""
-    from garten.translate import translate_content
+    from garten.translate import report_translation_failures, translate_content
 
     cfg = load_config("site.json")
     stats = translate_content(cfg, dry_run=dry_run, force=force)
@@ -296,8 +296,9 @@ def translate(c, dry_run=False, force=False):
     print(f"  Failed:     {stats['failed']}")
     print(f"  Total:      {stats['total']}")
 
-    if stats["failed"] > 0:
-        sys.exit(1)
+    # Failed translations never block the build: untranslated items are
+    # published only in the languages they exist in.
+    report_translation_failures(stats)
 
 
 @task

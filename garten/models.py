@@ -17,6 +17,7 @@ class Article:
     image: str | None = None
     updates: str | None = None
     status: str = "published"
+    source_language: str = ""  # frontmatter ``lang:``
 
     # --- Derived during Discover ---
     slug: str = ""
@@ -45,6 +46,7 @@ class Page:
     slug: str = ""
     status: str = "published"
     image: str | None = None
+    source_language: str = ""  # frontmatter ``lang:``
 
     # --- Derived during Discover ---
     source_path: Path = field(default_factory=Path)

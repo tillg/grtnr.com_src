@@ -126,6 +126,62 @@ def generate_urls(manifest: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Available languages per item
+# ---------------------------------------------------------------------------
+
+
+def get_source_language(item: dict, default_lang: str) -> str:
+    """Language an item was written in.
+
+    Order: frontmatter ``lang:`` (``item["source_language"]``), then the
+    ``source_language`` recorded in any of its translation files, then
+    *default_lang*.
+    """
+    if item.get("source_language"):
+        return item["source_language"]
+    for trans in item.get("translations", {}).values():
+        if trans.get("source_language"):
+            return trans["source_language"]
+    return default_lang
+
+
+def get_available_languages(
+    item: dict, languages: list[str], default_lang: str
+) -> list[str]:
+    """Languages the item really exists in: its source + its translations."""
+    have = {get_source_language(item, default_lang)} | set(
+        item.get("translations", {})
+    )
+    return [lang for lang in languages if lang in have]
+
+
+def resolve_available_languages(
+    manifest: dict, languages: list[str], default_lang: str
+) -> list[str]:
+    """Set ``source_language`` and ``available_languages`` on articles + pages.
+
+    A language with no available article is not published at all.
+    Returns the list of published languages.
+    """
+    items = manifest["articles"] + manifest["pages"]
+    for item in items:
+        item["source_language"] = get_source_language(item, default_lang)
+        item["available_languages"] = get_available_languages(
+            item, languages, default_lang
+        )
+    published = [
+        lang
+        for lang in languages
+        if any(lang in a["available_languages"] for a in manifest["articles"])
+    ]
+    for item in items:
+        item["available_languages"] = [
+            lang for lang in item["available_languages"] if lang in published
+        ]
+    return published
+
+
+# ---------------------------------------------------------------------------
 # 4.2  Generate language-prefixed URLs
 # ---------------------------------------------------------------------------
 
@@ -136,12 +192,13 @@ def generate_multilingual_urls(
     """Set ``multilingual_urls`` on every content item.
 
     Creates a dict mapping language code to the URL for that language
-    version, used for hreflang tags in templates.
+    version, used for hreflang tags in templates. Only languages in the
+    item's ``available_languages`` (if set) are listed.
     """
     for item in items:
         slug = item["slug"]
         urls = {}
-        for lang in languages:
+        for lang in item.get("available_languages", languages):
             if lang == default_lang:
                 urls[lang] = f"/{slug}/"
             else:
@@ -159,12 +216,14 @@ def prefix_internal_links(
     lang: str,
     languages: list[str],
     default_lang: str = "en",
+    item_languages: dict[str, set[str]] | None = None,
 ) -> str:
     """Prefix internal content links with language code.
 
     Rewrites ``href="/slug/"`` to ``href="/de/slug/"`` for translated pages,
     while leaving theme assets, static files, and already-prefixed
-    links untouched.
+    links untouched. Links to an item that does not exist in *lang*
+    (per *item_languages*, slug -> languages) stay at the root URL.
     """
     if not html or lang == default_lang:
         # Default-language content at root level doesn't need prefixing
@@ -187,6 +246,11 @@ def prefix_internal_links(
         if any(path.startswith(s) for s in skip_prefixes):
             return match.group(0)
 
+        if item_languages:
+            slug = path.strip("/").split("/")[0]
+            if slug in item_languages and lang not in item_languages[slug]:
+                return match.group(0)
+
         return f"{prefix}/{lang}{path}{suffix}"
 
     return re.sub(r'(href=["\'])(/[^"\']*?)(["\'])', replace_href, html)
@@ -203,12 +267,12 @@ def build_language_links(
     """Generate language switching links for a content item.
 
     Returns a list of dicts with ``code``, ``name``, ``url`` for each
-    non-default language.
+    non-default language the item is available in.
     """
     slug = item["slug"]
     item_url = item.get("url", f"{slug}/")
     links = []
-    for lang in languages:
+    for lang in item.get("available_languages", languages):
         if lang == default_lang:
             continue
         if item_url.startswith("/"):
@@ -383,18 +447,26 @@ def sort_articles_by_date(articles: list[dict], reverse: bool = True) -> list[di
 # ---------------------------------------------------------------------------
 
 
+def _translation_for(item: dict, lang: str, default_lang: str) -> dict:
+    """Translation to use for *lang*; none in the item's source language."""
+    if lang == get_source_language(item, default_lang):
+        return {}
+    return item.get("translations", {}).get(lang, {})
+
+
 def _build_lang_article(
     original: dict,
     lang: str,
     languages: list[str],
     default_lang: str = "en",
+    item_languages: dict[str, set[str]] | None = None,
 ) -> dict:
     """Build a language-specific article dict from original + translation.
 
     If a translation exists for *lang*, uses translated content/title/summary.
-    Otherwise uses the original content as fallback.
+    In the article's source language the original content is used.
     """
-    trans = original.get("translations", {}).get(lang, {})
+    trans = _translation_for(original, lang, default_lang)
     slug = original["slug"]
 
     art = copy.deepcopy(original)
@@ -409,6 +481,7 @@ def _build_lang_article(
             lang,
             languages,
             default_lang,
+            item_languages,
         )
         art["title"] = trans.get("title") or original.get("title", "")
         art["summary"] = trans.get("summary") or original.get("summary", "")
@@ -422,6 +495,7 @@ def _build_lang_article(
             lang,
             languages,
             default_lang,
+            item_languages,
         )
         art["translation"] = False
         art["translator"] = ""
@@ -438,9 +512,10 @@ def _build_lang_page(
     lang: str,
     languages: list[str],
     default_lang: str = "en",
+    item_languages: dict[str, set[str]] | None = None,
 ) -> dict:
     """Build a language-specific page dict from original + translation."""
-    trans = original.get("translations", {}).get(lang, {})
+    trans = _translation_for(original, lang, default_lang)
     slug = original["slug"]
 
     pg = copy.deepcopy(original)
@@ -455,6 +530,7 @@ def _build_lang_page(
             lang,
             languages,
             default_lang,
+            item_languages,
         )
         pg["title"] = trans.get("title") or original.get("title", "")
     else:
@@ -463,6 +539,7 @@ def _build_lang_page(
             lang,
             languages,
             default_lang,
+            item_languages,
         )
 
     pg.pop("translations", None)
@@ -476,8 +553,10 @@ def build_per_language_content(
     """Build per-language article and page lists.
 
     For each non-default language, creates language-specific copies of
-    articles and pages with translated content (or fallback to original).
-    For the default language, creates copies at /{lang}/{slug}/ path.
+    articles and pages that exist in that language (source language or
+    translation file); untranslated items get no copy. For the default
+    language, creates copies at /{lang}/{slug}/ path. Languages without
+    any article are skipped.
 
     Returns a dict keyed by language code, each containing:
     ``articles``, ``pages``, ``tag_map``, ``pagination``,
@@ -486,21 +565,33 @@ def build_per_language_content(
     categories_in_index = cfg.get("categories_in_index", [])
     per_page = cfg.get("default_pagination", 10)
 
+    published = resolve_available_languages(manifest, languages, default_lang)
+    item_languages = {
+        item["slug"]: set(item["available_languages"])
+        for item in manifest["articles"] + manifest["pages"]
+    }
+
     per_lang = {}
-    for lang in languages:
-        # Build language-specific articles
+    for lang in published:
+        # Build language-specific articles (only those that exist in *lang*)
         lang_articles = []
         for art in manifest["articles"]:
-            lang_art = _build_lang_article(art, lang, languages, default_lang)
-            lang_articles.append(lang_art)
+            if lang not in art["available_languages"]:
+                continue
+            lang_articles.append(
+                _build_lang_article(art, lang, languages, default_lang, item_languages)
+            )
 
         lang_articles = sort_articles_by_date(lang_articles)
 
         # Build language-specific pages
         lang_pages = []
         for pg in manifest["pages"]:
-            lang_pg = _build_lang_page(pg, lang, languages, default_lang)
-            lang_pages.append(lang_pg)
+            if lang not in pg["available_languages"]:
+                continue
+            lang_pages.append(
+                _build_lang_page(pg, lang, languages, default_lang, item_languages)
+            )
 
         # Build tag map and pagination for this language
         lang_index = filter_articles_for_index(lang_articles, categories_in_index)
@@ -574,12 +665,14 @@ def build_translated_links(
     lang: str,
     menu_translations: dict,
     default_lang: str = "en",
+    item_languages: dict[str, set[str]] | None = None,
 ) -> list:
     """Build language-specific menu links.
 
     Translates menu titles and adds language prefix to hrefs for
     non-default languages, except for paths that only exist at root
-    (e.g. ``/recipes``).
+    (e.g. ``/recipes``). Links to an item missing in *lang* (per
+    *item_languages*, slug -> languages) point to its root URL.
     """
     lang_trans = menu_translations.get(lang, {})
     result = []
@@ -588,7 +681,11 @@ def build_translated_links(
         href = link[1] if isinstance(link, (list, tuple)) else "#"
 
         translated_title = lang_trans.get(title, title)
-        if lang != default_lang and href not in _NO_LANG_PREFIX_PATHS:
+        slug = href.strip("/").split("/")[0]
+        missing = bool(item_languages) and (
+            slug in item_languages and lang not in item_languages[slug]
+        )
+        if lang != default_lang and href not in _NO_LANG_PREFIX_PATHS and not missing:
             translated_href = f"/{lang}{href}"
         else:
             translated_href = href
@@ -621,6 +718,13 @@ def assemble(manifest: dict, cfg: dict) -> dict:
 
     # Sort articles by date (newest first)
     manifest["articles"] = sort_articles_by_date(manifest["articles"])
+
+    # Which languages each item really exists in
+    published_languages = languages
+    if ml_enabled:
+        published_languages = resolve_available_languages(
+            manifest, languages, default_lang
+        )
 
     # 4.2 Generate multilingual URLs (for hreflang tags)
     if ml_enabled:
@@ -660,6 +764,11 @@ def assemble(manifest: dict, cfg: dict) -> dict:
         "pagination": pagination,
         "index_articles": index_articles,
         "languages": languages,
+        "published_languages": published_languages,
+        "item_languages": {
+            item["slug"]: set(item.get("available_languages", languages))
+            for item in manifest["articles"] + manifest["pages"]
+        },
         "default_lang": default_lang,
         "multilingual_enabled": ml_enabled,
     }

@@ -8,6 +8,7 @@ to detect stale translations and skip up-to-date ones.
 from __future__ import annotations
 
 import hashlib
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -94,6 +95,24 @@ def _write_translation_file(
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def report_translation_failures(stats: dict) -> None:
+    """Make failed translations visible without failing the build.
+
+    Untranslated items are simply published in the languages they exist in.
+    In GitHub Actions a ``::warning::`` annotation is emitted as well.
+    """
+    failed = stats.get("failed", 0)
+    if not failed:
+        return
+    msg = (
+        f"{failed} translation(s) failed - affected items are published only "
+        f"in the languages they already exist in"
+    )
+    print(f"WARNING: {msg}")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{msg}")
 
 
 def _find_content_files(content_path: Path, cfg: dict) -> list[Path]:
@@ -187,13 +206,19 @@ def translate_content(cfg: dict, dry_run: bool = False, force: bool = False) -> 
     service = TranslationService(svc_config)
 
     # Pre-scan to count how many translations are needed
-    work_items: list[tuple[Path, str]] = []  # (source_path, lang)
+    work_items: list[tuple[Path, str, str]] = []  # (source_path, lang, source_lang)
     for source_path in source_files:
         stem = source_path.stem
         ext_dir = source_path.parent / "extensions"
         source_text = source_path.read_text(encoding="utf-8")
         body = strip_frontmatter(source_text)
-        source_lang = service.detect_language(body)
+        try:
+            source_lang = service.detect_language(body, strict=True)
+        except Exception as e:
+            # Never guess the source language: skip, write nothing.
+            logger.error(f"Language detection failed for {source_path.name}: {e}")
+            stats["failed"] += 1
+            continue
 
         langs_for_file = [l for l in target_languages if l != source_lang]
         if source_lang != default_lang and default_lang not in langs_for_file:
@@ -203,7 +228,7 @@ def translate_content(cfg: dict, dry_run: bool = False, force: bool = False) -> 
             trans_path = ext_dir / f"{stem}-{lang.upper()}.md"
             stats["total"] += 1
             if _needs_translation(source_path, trans_path, force):
-                work_items.append((source_path, lang))
+                work_items.append((source_path, lang, source_lang))
             else:
                 stats["skipped"] += 1
 
@@ -218,18 +243,15 @@ def translate_content(cfg: dict, dry_run: bool = False, force: bool = False) -> 
     done = 0
     lock = threading.Lock()
 
-    def _translate_one(item: tuple[Path, str]) -> tuple[bool, str]:
+    def _translate_one(item: tuple[Path, str, str]) -> tuple[bool, str]:
         """Translate a single item. Returns (success, description)."""
-        source_path, lang = item
+        source_path, lang, source_lang = item
         source_text = source_path.read_text(encoding="utf-8")
         source_meta = parse_frontmatter(source_text)
         source_hash = _compute_source_hash(source_path)
         stem = source_path.stem
         ext_dir = source_path.parent / "extensions"
         trans_path = ext_dir / f"{stem}-{lang.upper()}.md"
-
-        body = strip_frontmatter(source_text)
-        source_lang = service.detect_language(body)
 
         desc = f"{source_path.name} -> {lang.upper()}"
 

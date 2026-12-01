@@ -148,8 +148,13 @@ class TranslationAPIClient:
                 f"API call failed after {self.config.max_retries} retries: {last_exception}"
             )
 
-    def detect_language(self, content: str) -> str:
-        """Detect the primary language of content"""
+    def detect_language(self, content: str, strict: bool = False) -> str:
+        """Detect the primary language of content.
+
+        On API failure the default source language is returned, unless
+        *strict* is set, in which case the exception is re-raised so the
+        caller can tell a failed detection from a real result.
+        """
 
         if not self.config.auto_detect_language:
             return self.config.default_source_language
@@ -188,6 +193,8 @@ class TranslationAPIClient:
                 return self.config.default_source_language
 
         except Exception as e:
+            if strict:
+                raise
             self.logger.warning(f"Language detection failed: {e}, using default")
             return self.config.default_source_language
 
@@ -325,9 +332,9 @@ class TranslationService:
             self.logger.error(f"Translation failed: {e}")
             raise
 
-    def detect_language(self, content: str) -> str:
-        """Detect the primary language of content"""
-        return self.api_client.detect_language(content)
+    def detect_language(self, content: str, strict: bool = False) -> str:
+        """Detect the primary language of content (see API client)"""
+        return self.api_client.detect_language(content, strict=strict)
 
     def get_supported_languages(self) -> List[str]:
         """Get list of supported language codes"""
