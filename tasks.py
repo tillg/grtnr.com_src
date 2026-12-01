@@ -296,8 +296,8 @@ def translate(c, dry_run=False, force=False):
     print(f"  Failed:     {stats['failed']}")
     print(f"  Total:      {stats['total']}")
 
-    # Failed translations never block the build: untranslated items are
-    # published only in the languages they exist in.
+    # Failed translations never block the build: untranslated items are shown
+    # in their original language.
     report_translation_failures(stats)
 
 
