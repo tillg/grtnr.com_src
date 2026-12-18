@@ -1,35 +1,35 @@
 ---
 date: 2025-01-15
 image: dev_tools.png
-excerpt: Ich nutze verschiedene Entwicklerwerkzeuge (Java, Python, Docker...), aber einige davon verwende ich nur selten. Deshalb vergesse ich, wie ich sie installiert habe, welchen Versionsmanager ich verwendet habe usw. Dies ist also die Notiz an mein zukünftiges Ich, um es nachzuschlagen.
+excerpt: Ich benutze verschiedene Entwickler-Tools (Java, Python, Docker...), aber einige davon nutze ich nur selten. Deshalb vergesse ich, wie ich sie installiert habe, welchen Versionsmanager ich verwendet habe usw. Dies ist also die Notiz an mein zukünftiges Ich, um es nachzuschlagen.
 tags: Mac
 translation: de
 source_language: en
-source_hash: 24d38d9c2e2f45130aedf37c7363273d49dd0e3f56191a888368eef4b0e3a296
+source_hash: 89ff6267526d073cd71c491f4ea84cd49b2a029e1590e1da5f2c2474b97270ee
 translator: gpt-4o-2024-08-06
-translate_date: 2026-02-27T10:09:16.034272+00:00
+translate_date: 2026-12-18T07:09:07.128749+00:00
 generated_by: simplified-translation-system
 ---
 
 ![Lustiges Bild von KI](dev_tools.png)
 
-Ich bin kein professioneller Entwickler, ich mache es zum Spaß. Und ich mag es, herumzuspielen, neue Technologien zu entdecken und alle möglichen kleinen Dinge zu entwickeln. Manchmal brauche ich Python, manchmal React/Typescript, Java und mehr. Für jedes Entwicklungswerkzeug oder jede Sprache gibt es mehrere Möglichkeiten, wie man sie installieren und ihre Versionen verwalten kann. Da ich dazu neige, Dinge wie „Wie habe ich Python auf diesem Rechner installiert?“ zu vergessen, ist dies eine Notiz an mein zukünftiges Ich, die mir sagt, wie ich jedes Entwicklungswerkzeug installiert habe.
+Ich bin kein professioneller Entwickler, ich mache es aus Spaß. Und ich spiele gerne herum, entdecke neue Technologien und entwickle alle möglichen kleinen Dinge. Manchmal brauche ich Python, manchmal React/Typescript, Java und mehr. Für jedes Entwickler-Tool oder jede Sprache gibt es mehrere Möglichkeiten, wie man sie installiert und ihre Versionen verwaltet. Da ich dazu neige, Dinge zu vergessen wie "Wie habe ich Python auf diesem Rechner installiert?", ist dies eine Notiz an mein zukünftiges Ich, die mir sagt, wie ich jedes Entwickler-Tool installiert habe.
 
-Da sich die Art und Weise, wie bestimmte Pakete installiert werden, im Laufe der Zeit ändern kann, werde ich meinen Installationsentscheidungen Daten hinzufügen.
+Da sich die Art und Weise, wie bestimmte Pakete installiert werden, im Laufe der Zeit ändern kann, werde ich Daten zu meinen Installationsentscheidungen hinzufügen.
 
 [TOC]
 
 ## Xcode
 
-Xcode ist das grundlegende Entwicklerwerkzeug auf dem Mac. Es enthält git und andere grundlegende Werkzeuge und Compiler.
+Xcode ist das grundlegende Entwickler-Tooling auf dem Mac. Es enthält Git und andere grundlegende Werkzeuge und Compiler.
 
 Ich installiere es aus dem Apple App Store.
 
 ## Terminal
 
-Mein bevorzugtes Terminal ist [iTerm2](https://iterm2.com), und ich installiere es einfach von seiner Website. Siehe [hier](/setting-up-my-terminal/) für die Konfiguration.
+Mein bevorzugtes Terminal ist [iTerm2](https://iterm2.com), und ich installiere es einfach von der Website. Siehe [hier](/setting-up-my-terminal/), wie ich es konfiguriere.
 
-## zsh-Shell
+## zsh shell
 
 Auf einem neuen Mac mache ich Folgendes:
 
@@ -37,7 +37,7 @@ Auf einem neuen Mac mache ich Folgendes:
 # Überprüfen, welche Shell ich habe
 echo "$SHELL"
 
-# Falls es nicht zsh ist, als Standard festlegen
+# Falls es nicht zsh ist, als Standard setzen
 chsh -s "$(which zsh)"
 
 ```
@@ -54,7 +54,7 @@ chsh -s "$(which zsh)"
 
 - **Prettier** (`esbenp.prettier-vscode`) - Code-Formatter.
   `code --install-extension esbenp.prettier-vscode`
-  Aktivieren Sie das Formatieren beim Speichern in den VS Code-Einstellungen:
+  Formatierung beim Speichern in den VS Code-Einstellungen aktivieren:
 
   ```json
   {
@@ -69,18 +69,18 @@ chsh -s "$(which zsh)"
 
 ## Docker
 
-**Januar 2025:** Ich habe von [Docker Desktop](https://www.docker.com/products/docker-desktop/) zu [Rancher Desktop](https://rancherdesktop.io) gewechselt.
+**Januar 2025:** Ich bin von [Docker Desktop](https://www.docker.com/products/docker-desktop/) zu [Rancher Desktop](https://rancherdesktop.io) gewechselt.
 
-Installationshinweis: Die Apple Silicon-Version heruntergeladen, das DMG geöffnet und in mein Anwendungsverzeichnis kopiert. Das einzige Detail, das ich machen musste, war das Ankreuzen des "Administrative Access"-Kästchens in den Einstellungen.
-![alternativer Text](rancher_prefs.png)
+Installationshinweis: Die Apple Silicon-Version heruntergeladen, das DMG geöffnet und in mein Anwendungsverzeichnis kopiert. Das einzige Detail, das ich machen musste, war, das Kontrollkästchen "Administrative Access" in den Einstellungen zu aktivieren.
+![alt text](rancher_prefs.png)
 
-_Registry_: Ich verwende verschiedene Registries, wenn ich an verschiedenen Projekten arbeite.
+_Registry_: Ich benutze verschiedene Registries, wenn ich an verschiedenen Projekten arbeite.
 
 _Frage_: Wie konfiguriere ich Docker so, dass es Images aus einem bestimmten Registry zieht?
 
 ## Java
 
-Dies sind die Optionen, die ich gesehen habe:
+Diese Optionen habe ich gesehen:
 
 - [jenv](https://github.com/jenv/jenv)
 - [SDK man](https://sdkman.io)
@@ -90,23 +90,23 @@ Dies sind die Optionen, die ich gesehen habe:
 **Mini-Cheatsheet**
 
 - `sdk install java 17.0.12-jbr` installiert diese spezielle Java-Version
-- `sdk list java` zeigt alle verfügbaren Java-Versionen (zur Installation verfügbar)
+- `sdk list java` zeigt alle verfügbaren Java-Versionen (zum Installieren) an
 - Um die installierten Java-Versionen aufzulisten:
-  - `sdk offline enable`, damit werden nur lokal installierte Versionen aufgelistet
+  - `sdk offline enable`, damit werden nur lokal installierte Versionen angezeigt
   - `sdk list java`
   - `sdk offline disable`
 - `sdk default java 21.0.6-amzn` setzt diese Version als Standard
-  Um eine Java-Version als Standard innerhalb eines Verzeichnisses festzulegen, siehe den [Env-Befehl](https://sdkman.io/usage/#env-command)
+  Um eine Java-Version als Standard in einem Verzeichnis festzulegen, siehe den [Env-Befehl](https://sdkman.io/usage/#env-command)
 
 ## Maven
 
-Ich verwende einfach `brew install maven`. Für ältere Versionen installiert `brew install maven30` Maven 3.0.
+Ich benutze einfach `brew install maven`. Für ältere Versionen installiert `brew install maven30` Maven 3.0.
 
 ## Gradle
 
-**Januar 2025**: Ich entscheide mich auch für Gradle für SDK Man.
+**Januar 2025**: Ich habe mich entschieden, SDK Man auch für Gradle zu verwenden.
 
-Grund: `brew install gradle` installierte Gradle Version 8.12.1, aber für das aktuelle Projekt benötigte ich 8.5.
+Grund: `brew install gradle` installierte Gradle Version 8.12.1, aber für das aktuelle Projekt brauchte ich 8.5.
 
 - `sdk install gradle 8.5`: Installiert die spezifische Gradle-Version
 - `sdk use gradle 8.5`
@@ -123,19 +123,39 @@ Grund: `brew install gradle` installierte Gradle Version 8.12.1, aber für das a
 
 ## Python
 
-- **Sommer 2024**: Ich verwende [pyenv](https://github.com/pyenv/pyenv)
+- **Sommer 2024**: Ich benutze [pyenv](https://github.com/pyenv/pyenv)
 - Um pyenv zu installieren: `brew install pyenv`
 
 **Mini-Cheatsheet**
 
-Um eine von Pyenv installierte Python-Version auszuwählen, führen Sie einen der folgenden Befehle aus:
+Um eine mit Pyenv installierte Python-Version auszuwählen, führe einen der folgenden Befehle aus:
 
 ```shell
 pyenv install 3.12
 pyenv shell <version> -- nur für die aktuelle Shell-Sitzung auswählen
-pyenv local <version> -- automatisch auswählen, wann immer Sie sich im aktuellen Verzeichnis (oder dessen Unterverzeichnissen) befinden
-pyenv global <version> -- global für Ihr Benutzerkonto auswählen
+pyenv local <version> -- automatisch auswählen, wann immer du im aktuellen Verzeichnis (oder dessen Unterverzeichnissen) bist
+pyenv global <version> -- global für dein Benutzerkonto auswählen
 ```
+
+## uv (Python CLI-Tools)
+
+[uv](https://docs.astral.sh/uv/) ist ein schneller Python-Paketmanager, der in Rust geschrieben ist. Ich benutze ihn für einen bestimmten Zweck: die Installation von eigenständigen Python-Kommandozeilen-Tools in ihren eigenen isolierten Umgebungen, ohne das Python zu berühren, das [pyenv](#python) für meine Projekte verwaltet. Pyenv bleibt also mein per-Projekt Python-Versionsmanager, und uv ist, wie ich globale Python-Apps installiere.
+
+**Juni 2026**: Über Homebrew installiert. uv selbst ist ein einzelnes, eigenständiges Binary ohne eigene Python-Laufzeit, also ist Brew der richtige Kanal:
+
+`brew install uv`
+
+uv bündelt kein Python: Wenn ein Tool einen Interpreter benötigt, verwendet uv entweder einen vorhandenen oder lädt automatisch ein verwaltetes, eigenständiges Python herunter und speichert es im Cache. Das bedeutet, dass ein auf diese Weise installiertes Tool weiterhin funktioniert, egal was ich später mit pyenv mache.
+
+**Mini-Cheatsheet**
+
+- `uv tool install <package>` installiert ein Python-CLI-Tool in seiner eigenen isolierten Umgebung (Binaries landen in `~/.local/bin`)
+- `uv tool list` listet installierte Tools und die Befehle, die sie bereitstellen
+- `uv tool upgrade <package>` / `uv tool upgrade --all` aktualisiert sie
+- `uv tool uninstall <package>` entfernt ein Tool
+- `uv tool install --python 3.12 <package>` fixiert den Interpreter für dieses Tool
+
+Zum Beispiel habe ich [graphify](https://pypi.org/project/graphifyy/) (ein Knowledge-Graph-CLI) mit `uv tool install graphifyy` installiert — beachte, dass das PyPI-Paket `graphifyy` (doppeltes y) ist, während der Befehl `graphify` ist.
 
 ## Markdown Linting
 
@@ -143,4 +163,4 @@ pyenv global <version> -- global für Ihr Benutzerkonto auswählen
 
 ## Ruby
 
-Noch nicht durchdacht. Vermeiden Sie Ruby im Allgemeinen... 😉
+Noch nicht darüber nachgedacht. Ruby generell vermeiden... 😉
