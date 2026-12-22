@@ -121,6 +121,16 @@ jobs:
       - name: Build site
         run: inv build
 
+      - name: Checkout Riemann page
+        uses: actions/checkout@v4
+        with:
+          repository: tillg/math_riemann
+          token: ${{ secrets.DEPLOYMENT_TOKEN }}
+          path: _riemann
+
+      - name: Add Riemann page to site (/riemann/)
+        run: rsync -a --exclude='.*' --exclude='README.md' _riemann/ output/riemann/
+
       - name: Upload site as artifact
         uses: actions/upload-artifact@v4
         with:
