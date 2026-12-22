@@ -14,6 +14,7 @@ In order to get things running
 - Install the required packages: `pip install -r .devcontainer/requirements.txt`
 - Install lychee for link checking: `brew install lychee`
 - Build it: `inv build`
+- Optional: `ln -s ../math_riemann _riemann` so `inv build` also adds the Riemann page at `/riemann/` (CI checks out `tillg/math_riemann` there)
 - In the dev process, you probably want to run it with live reloading: `inv livereload`
 
 To work in a Github Codespace, start a Codespace and build it with `inv build`.
