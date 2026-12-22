@@ -128,6 +128,38 @@ def test_language_urls_redirect_to_subsite(cfg):
         assert 'content="0; url=/math/zeta/"' in page.read_text()
 
 
+def test_language_pages_lead_to_subsite_in_same_language(cfg, repo):
+    (repo / "en").mkdir()
+    (repo / "en" / "index.html").write_text("english")
+    (repo / "index.html").write_text('<html lang="de">')
+    _commit(repo)
+    cfg["multilingual"] = {
+        "enabled": True,
+        "languages": ["en", "de", "fr"],
+        "default_lang": "en",
+    }
+    out = cfg["output_path"]
+    links = (
+        '<a href="/riemann/">1</a><a href="/riemann/#x">2</a>'
+        '<a href="/riemann/a.js">3</a>'
+    )
+    for page in ("article", "en/article", "de/article"):
+        (out / page).mkdir(parents=True)
+        (out / page / "index.html").write_text(links)
+    add_subsites(cfg)
+
+    assert 'url=/riemann/en/"' in (out / "en/riemann/index.html").read_text()
+    assert 'url=/riemann/"' in (out / "de/riemann/index.html").read_text()
+    # Not available in French: use the site's default language
+    assert 'url=/riemann/en/"' in (out / "fr/riemann/index.html").read_text()
+    assert (out / "en/article/index.html").read_text() == (
+        '<a href="/riemann/en/">1</a><a href="/riemann/en/#x">2</a>'
+        '<a href="/riemann/a.js">3</a>'
+    )
+    assert (out / "article/index.html").read_text() == links
+    assert (out / "de/article/index.html").read_text() == links
+
+
 def test_language_redirect_does_not_overwrite_content(cfg):
     cfg["multilingual"] = {"enabled": True, "languages": ["en"]}
     (cfg["output_path"] / "en" / "riemann").mkdir(parents=True)

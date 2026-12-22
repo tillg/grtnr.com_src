@@ -60,4 +60,8 @@ status: published
 
 - Add frontmatter validation to the build pipeline (missing dates, malformed tags, unquoted emoji, stray brackets)
 
+### 2026-12-22
+
+- The Riemann hypothesis explainer opens in English or German, matching the language you are reading the site in
+
 Fo a more detailed view, check my [commit history](https://github.com/tillg/grtnr.com_src/commits/main/).

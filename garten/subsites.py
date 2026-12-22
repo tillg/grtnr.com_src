@@ -31,20 +31,44 @@ def _fetch(repo: str, checkout: Path) -> None:
 
 
 def _add_language_redirects(cfg: dict, path: PurePosixPath) -> None:
-    """Forward /<lang>/<path>/ to /<path>/: a subsite exists only once."""
+    """Forward /<lang>/<path>/ to the subsite, in that language if it has it.
+
+    A subsite offers the language of its root page (``<html lang>``) and those
+    with a ``<lang>/index.html``. For others, the site's default language is
+    used if available, else the root page. Links on our /<lang>/ pages follow.
+    """
     ml = cfg.get("multilingual", {})
     if not ml.get("enabled"):
         return
+    subsite = cfg["output_path"] / path
+    root_page = subsite / "index.html"
+    root_html = root_page.read_text(encoding="utf-8") if root_page.exists() else ""
+    root_lang = re.search(r'<html[^>]*\slang="([\w-]+)"', root_html)
     for lang in ml["languages"]:
+        version = lang
+        if not (subsite / lang / "index.html").exists():
+            is_root = root_lang and root_lang[1] == lang
+            version = None if is_root else ml.get("default_lang")
+        target = f"/{path}/"
+        if version and (subsite / version / "index.html").exists():
+            target = f"/{path}/{version}/"
+            for page in (cfg["output_path"] / lang).rglob("*.html"):
+                html = page.read_text(encoding="utf-8")
+                new = re.sub(
+                    rf'href="/{re.escape(str(path))}/(?=["#])', f'href="{target}', html
+                )
+                if new != html:
+                    page.write_text(new, encoding="utf-8")
+
         out_dir = cfg["output_path"] / lang / path
         # Raises if the path is already taken, e.g. by an article
         out_dir.mkdir(parents=True)
         (out_dir / "index.html").write_text(
             "<!DOCTYPE html>\n"
-            f'<html lang="{lang}"><head><meta charset="utf-8"><title>/{path}/</title>\n'
-            f'<meta http-equiv="refresh" content="0; url=/{path}/">\n'
-            f'<link rel="canonical" href="/{path}/"></head>\n'
-            f'<body><a href="/{path}/">/{path}/</a></body></html>\n',
+            f'<html lang="{lang}"><head><meta charset="utf-8"><title>{target}</title>\n'
+            f'<meta http-equiv="refresh" content="0; url={target}">\n'
+            f'<link rel="canonical" href="{target}"></head>\n'
+            f'<body><a href="{target}">{target}</a></body></html>\n',
             encoding="utf-8",
         )
 
