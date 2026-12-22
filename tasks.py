@@ -71,10 +71,25 @@ def search_index(c):
     )
 
 
+def add_riemann_page(src="_riemann", output=None):
+    """Copy the Riemann page (checkout of tillg/math_riemann) to output/riemann/."""
+    output = output or CONFIG["deploy_path"]
+    if not os.path.isdir(src):
+        logger.warning(f"{src} not found, skipping /riemann/")
+        return
+    shutil.copytree(
+        src,
+        os.path.join(output, "riemann"),
+        ignore=shutil.ignore_patterns(".*", "README.md"),
+        dirs_exist_ok=True,
+    )
+
+
 @task
 def build(c):
     """Build local version of site"""
     _run_garten_pipeline()
+    add_riemann_page()
     search_index(c)
     check_links(c)
 
