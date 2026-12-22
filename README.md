@@ -42,7 +42,7 @@ Static pages from other git repos can be published below a path of this site. Ad
 ```
 
 - `repo`: `owner/name` on GitHub, or any git URL. The default branch is used; the repo must hold ready-to-serve files (no build step), with `index.html` at its root.
-- `path`: where it appears, here `/riemann/`. `/en/riemann/`, `/de/riemann/` etc. redirect there. If the repo has `<lang>/index.html` (e.g. `en/index.html`), the redirect and the links on our `/<lang>/` pages go to that version, here `/riemann/en/`. Languages the repo doesn't have go to the site's default language, if available (`/fr/riemann/` → `/riemann/en/`). The build fails if other content already uses that path.
+- `path`: where it appears, here `/riemann/`. `/en/riemann/`, `/de/riemann/` etc. redirect there. If the repo has `<lang>/index.html` (e.g. `en/index.html`), the redirect and the links on our pages in that language go to that version, here `/riemann/en/`. Languages the repo doesn't have go to the site's default language, if available (`/fr/riemann/` → `/riemann/en/`). The build fails if other content already uses that path.
 
 `inv build`, `inv preview` and `inv livereload` fetch the latest version to `.build/subsites/<path>` and copy it to the output, without dotfiles and `README.md`. If a repo can't be fetched, CI fails; locally you get a warning.
 

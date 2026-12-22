@@ -35,7 +35,7 @@ def _add_language_redirects(cfg: dict, path: PurePosixPath) -> None:
 
     A subsite offers the language of its root page (``<html lang>``) and those
     with a ``<lang>/index.html``. For others, the site's default language is
-    used if available, else the root page. Links on our /<lang>/ pages follow.
+    used if available, else the root page. Links on our pages follow.
     """
     ml = cfg.get("multilingual", {})
     if not ml.get("enabled"):
@@ -52,7 +52,17 @@ def _add_language_redirects(cfg: dict, path: PurePosixPath) -> None:
         target = f"/{path}/"
         if version and (subsite / version / "index.html").exists():
             target = f"/{path}/{version}/"
-            for page in (cfg["output_path"] / lang).rglob("*.html"):
+            pages = list((cfg["output_path"] / lang).rglob("*.html"))
+            if lang == ml.get("default_lang"):
+                # Pages without a language prefix are in the default language
+                skip = [*ml["languages"], *(s["path"] for s in cfg["subsites"])]
+                skip = [cfg["output_path"] / p for p in skip]
+                pages += [
+                    page
+                    for page in cfg["output_path"].rglob("*.html")
+                    if not any(page.is_relative_to(p) for p in skip)
+                ]
+            for page in pages:
                 html = page.read_text(encoding="utf-8")
                 new = re.sub(
                     rf'href="/{re.escape(str(path))}/(?=["#])', f'href="{target}', html

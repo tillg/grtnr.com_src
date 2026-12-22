@@ -152,11 +152,12 @@ def test_language_pages_lead_to_subsite_in_same_language(cfg, repo):
     assert 'url=/riemann/"' in (out / "de/riemann/index.html").read_text()
     # Not available in French: use the site's default language
     assert 'url=/riemann/en/"' in (out / "fr/riemann/index.html").read_text()
-    assert (out / "en/article/index.html").read_text() == (
-        '<a href="/riemann/en/">1</a><a href="/riemann/en/#x">2</a>'
-        '<a href="/riemann/a.js">3</a>'
-    )
-    assert (out / "article/index.html").read_text() == links
+    # Pages without a language prefix are in the default language
+    for page in ("article", "en/article"):
+        assert (out / page / "index.html").read_text() == (
+            '<a href="/riemann/en/">1</a><a href="/riemann/en/#x">2</a>'
+            '<a href="/riemann/a.js">3</a>'
+        )
     assert (out / "de/article/index.html").read_text() == links
 
 
