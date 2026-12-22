@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-title: "Warum Jira durch ein anderes Jira ersetzen?"
+title: "Noch ein Jira?"
 excerpt: Selbst bauen ist so billig wie nie. Warum also nicht gleich das eigene Werkzeug statt des nächsten Jira? Eine ehrliche Antwort in drei Teilen, mit meinem eigenen Adressbuch als Versuchskaninchen.
 Tags: tech, ai, atlassian
 image: hero.jpeg
@@ -35,7 +35,7 @@ Angefangen habe ich am 18. November. Heute gibt es eine Mac-App, eine App für i
 
 Vor zwei Jahren hätte ich dafür ein Team und ein Budget gebraucht. Heute brauche ich dafür ein verregnetes Wochenende.
 
-## Firmen vs. Persönlich 
+## Firma vs. privat
 
 Und trotzdem würde ich keiner großen Organisation raten, sich morgen ihr eigenes Jira zu bauen.
 
@@ -45,7 +45,7 @@ Mein Adressbuch hat genau einen Nutzer: mich. Ein Ticketsystem in einer großen 
 
 1. **Wenn deine Organisation Software-Entwicklung wirklich kann, ist Bauen eine echte Option.** Nicht als Prestigeprojekt, sondern weil ein Werkzeug, das genau zu deinen Prozessen passt, inzwischen bezahlbar ist.
 2. **Wenn nicht, kaufe. Aber schau dich offener um.** Feature-complete sind heute nicht nur die Großen.
-3. **Was auch immer du einsetzt: Agenten werden damit arbeiten.** KI-Agenten sind die neue Benutzer-Gruppe. Das gilt für Gekauftes wie für Gebautes.
+3. **Was auch immer du einsetzt: Agenten werden damit arbeiten.** KI-Agenten sind die neue Benutzergruppe. Das gilt für Gekauftes wie für Gebautes.
 
 ## Meine Realität
 
