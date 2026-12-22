@@ -3,9 +3,9 @@ date: 2022-08-08
 title: Journal des modifications
 translation: fr
 source_language: en
-source_hash: fde91d78e1331b525b469787fd9f4d07313ad5bbb1c1b59cfeebc561a3e75cbe
+source_hash: b54aeec076e9c37e1f9cd1cd0403ac03096b0e367abd10e8e95d79e344f880b3
 translator: gpt-4o-2024-08-06
-translate_date: 2026-12-22T15:22:31.562611+00:00
+translate_date: 2026-12-22T15:37:24.468975+00:00
 generated_by: simplified-translation-system
 ---
 
@@ -29,7 +29,7 @@ generated_by: simplified-translation-system
 
 ### 2023-03-11
 
-- Importation de contenu depuis tillgartner.de
+- Importation du contenu depuis tillgartner.de
 
 ### 2024-11-27
 
@@ -37,7 +37,7 @@ generated_by: simplified-translation-system
 
 ### 2025-07-04
 
-- Ajout de la traduction automatique par IA (anglais, allemand, français)
+- Ajout de la traduction automatique alimentée par l'IA (anglais, allemand, français)
 
 ### 2025-07-09
 
@@ -57,15 +57,15 @@ generated_by: simplified-translation-system
 
 - Ajout de balises méta SEO (Open Graph, Twitter Cards, JSON-LD)
 - Ajout d'images héroïques et d'extraits à tous les articles
-- Amélioration des traductions automatiques (traitement parallèle, forme du « Du » pour l'allemand)
+- Amélioration des traductions automatiques (traitement parallèle, forme Du pour l'allemand)
 - Ajout de la recherche côté client avec Pagefind
 
 ### 2026-02-28
 
-- Ajout de la validation du frontmatter dans le pipeline de construction (dates manquantes, balises mal formées, emoji non cités, crochets égarés)
+- Ajout de la validation des métadonnées dans le pipeline de construction (dates manquantes, balises mal formées, émojis non cités, crochets égarés)
 
 ### 2026-12-22
 
-- L'explication de l'hypothèse de Riemann s'ouvre en anglais ou en allemand, correspondant à la langue dans laquelle vous lisez le site
+- L'explication de l'hypothèse de Riemann s'ouvre en anglais ou en allemand, correspondant à la langue dans laquelle vous lisez le site, et dans un nouvel onglet
 
 Pour une vue plus détaillée, consultez mon [historique des commits](https://github.com/tillg/grtnr.com_src/commits/main/).
