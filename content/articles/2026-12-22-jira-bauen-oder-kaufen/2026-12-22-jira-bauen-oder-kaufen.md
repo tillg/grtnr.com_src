@@ -5,7 +5,6 @@ excerpt: Selbst bauen ist so billig wie nie. Warum also nicht gleich das eigene 
 Tags: tech, ai, atlassian
 image: hero.jpeg
 ---
-
 Unter meinem letzten Post über die [Jira-Alternativen auf der Open Source Experience](/open-source-will-jira-ersetzen-noch-kann-es-das-nicht/) stand ein Kommentar, der nur aus einem Satz bestand: „Ah the classic. Let me get my popcorn 🍿“.
 
 Fair. Das Thema ist ein Klassiker. Aber eine Frage höre ich in letzter Zeit immer öfter, und die ist neu: **Warum überhaupt Jira durch ein anderes Jira ersetzen?** Wenn Software so billig zu bauen ist wie nie, warum nicht gleich das eigene Werkzeug?
@@ -36,7 +35,7 @@ Angefangen habe ich am 18. November. Heute gibt es eine Mac-App, eine App für i
 
 Vor zwei Jahren hätte ich dafür ein Team und ein Budget gebraucht. Heute brauche ich dafür ein verregnetes Wochenende.
 
-## Das Gegengewicht: Eine Firma ist kein Adressbuch
+## Firmen vs. Persönlich 
 
 Und trotzdem würde ich keiner großen Organisation raten, sich morgen ihr eigenes Jira zu bauen.
 
@@ -44,11 +43,11 @@ Mein Adressbuch hat genau einen Nutzer: mich. Ein Ticketsystem in einer großen 
 
 ## Was das für Entscheider heißt
 
-1. **Wenn deine Organisation IT wirklich kann, ist Bauen eine echte Option.** Nicht als Prestigeprojekt, sondern weil ein Werkzeug, das genau zu deinen Prozessen passt, inzwischen bezahlbar ist.
+1. **Wenn deine Organisation Software-Entwicklung wirklich kann, ist Bauen eine echte Option.** Nicht als Prestigeprojekt, sondern weil ein Werkzeug, das genau zu deinen Prozessen passt, inzwischen bezahlbar ist.
 2. **Wenn nicht, kaufe. Aber schau dich offener um.** Feature-complete sind heute nicht nur die Großen.
-3. **Was auch immer du einsetzt: Agenten werden damit arbeiten.** Software, die KI-Agenten nicht sauber lesen und ändern können, wird teuer. Das gilt für Gekauftes wie für Gebautes.
+3. **Was auch immer du einsetzt: Agenten werden damit arbeiten.** KI-Agenten sind die neue Benutzer-Gruppe. Das gilt für Gekauftes wie für Gebautes.
 
-## Die ehrliche Grenze
+## Meine Realität
 
 cardXchange ist ein frühes Projekt mit genau einem zufriedenen Nutzer. Das beweist, dass man heute sehr schnell genau die Software bekommt, die man will. Es beweist nicht, dass man sie zehn Jahre lang für tausend Leute betreiben kann.
 
