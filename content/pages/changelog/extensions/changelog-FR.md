@@ -3,9 +3,9 @@ date: 2022-08-08
 title: Journal des modifications
 translation: fr
 source_language: en
-source_hash: 72251ef44b030138cf197924fbeb0ed61a8d4fa64bbe9c6a0805a148f82e00e8
+source_hash: fde91d78e1331b525b469787fd9f4d07313ad5bbb1c1b59cfeebc561a3e75cbe
 translator: gpt-4o-2024-08-06
-translate_date: 2026-02-28T09:49:46.196634+00:00
+translate_date: 2026-12-22T15:22:31.562611+00:00
 generated_by: simplified-translation-system
 ---
 
@@ -20,7 +20,7 @@ generated_by: simplified-translation-system
 
 ### 2022-08-27
 
-- Ajout d'une section recettes avec une mise en page dédiée
+- Ajout d'une section de recettes avec une mise en page dédiée
 - Configuration de Google Analytics
 
 ### 2022-08-28
@@ -37,7 +37,7 @@ generated_by: simplified-translation-system
 
 ### 2025-07-04
 
-- Ajout de la traduction automatique alimentée par l'IA (anglais, allemand, français)
+- Ajout de la traduction automatique par IA (anglais, allemand, français)
 
 ### 2025-07-09
 
@@ -57,11 +57,15 @@ generated_by: simplified-translation-system
 
 - Ajout de balises méta SEO (Open Graph, Twitter Cards, JSON-LD)
 - Ajout d'images héroïques et d'extraits à tous les articles
-- Amélioration des traductions automatiques (traitement parallèle, forme Du pour l'allemand)
+- Amélioration des traductions automatiques (traitement parallèle, forme du « Du » pour l'allemand)
 - Ajout de la recherche côté client avec Pagefind
 
 ### 2026-02-28
 
-- Ajout de la validation des métadonnées à la chaîne de construction (dates manquantes, balises mal formées, emoji non cités, crochets égarés)
+- Ajout de la validation du frontmatter dans le pipeline de construction (dates manquantes, balises mal formées, emoji non cités, crochets égarés)
+
+### 2026-12-22
+
+- L'explication de l'hypothèse de Riemann s'ouvre en anglais ou en allemand, correspondant à la langue dans laquelle vous lisez le site
 
 Pour une vue plus détaillée, consultez mon [historique des commits](https://github.com/tillg/grtnr.com_src/commits/main/).

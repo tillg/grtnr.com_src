@@ -3,65 +3,69 @@ date: 2022-08-08
 title: Änderungsprotokoll
 translation: de
 source_language: en
-source_hash: 72251ef44b030138cf197924fbeb0ed61a8d4fa64bbe9c6a0805a148f82e00e8
+source_hash: fde91d78e1331b525b469787fd9f4d07313ad5bbb1c1b59cfeebc561a3e75cbe
 translator: gpt-4o-2024-08-06
-translate_date: 2026-02-28T09:49:46.556408+00:00
+translate_date: 2026-12-22T15:22:30.590751+00:00
 generated_by: simplified-translation-system
 ---
 
 ### 2022-08-08
 
-- Startseite auf GitHub Pages mit Jekyll veröffentlicht
+- Start der Website auf GitHub Pages mit Jekyll
 
 ### 2022-08-25
 
 - Wechsel zum Hydejack-Theme
-- Link-Überprüfung zum Build-Prozess hinzugefügt
+- Hinzufügen der Linküberprüfung zum Build-Prozess
 
 ### 2022-08-27
 
-- Rezeptbereich mit speziellem Layout hinzugefügt
-- Google Analytics eingerichtet
+- Hinzufügen eines Rezeptbereichs mit speziellem Layout
+- Einrichten von Google Analytics
 
 ### 2022-08-28
 
-- Bilder neben ihren Inhaltsdateien organisiert statt in einem gemeinsamen Assets-Ordner
+- Organisieren von Bildern neben ihren Inhaltsdateien anstatt in einem gemeinsamen Assets-Ordner
 
 ### 2023-03-11
 
-- Inhalte von tillgartner.de importiert
+- Import von Inhalten von tillgartner.de
 
 ### 2024-11-27
 
-- Build-System auf Ruby 3.3 aktualisiert
+- Upgrade des Build-Systems auf Ruby 3.3
 
 ### 2025-07-04
 
-- KI-gestützte automatische Übersetzung hinzugefügt (Englisch, Deutsch, Französisch)
+- Hinzufügen von KI-gestützter automatischer Übersetzung (Englisch, Deutsch, Französisch)
 
 ### 2025-07-09
 
-- Mehrsprachige Website mit Sprachumschalter gestartet
+- Start der mehrsprachigen Website mit Sprachumschalter
 
 ### 2026-02-04
 
-- Claude Code zum Entwicklungs-Workflow hinzugefügt
+- Hinzufügen von Claude Code zum Entwicklungsworkflow
 
 ### 2026-02-14
 
-- Pelican durch garten ersetzt, einen benutzerdefinierten Python-Static-Site-Generator
-- Link-Überprüfung mit lychee verbessert
-- Tägliche Produktions-Link-Checks hinzugefügt
+- Ersetzen von Pelican durch garten, einen benutzerdefinierten Python Static Site Generator
+- Verbesserung der Linküberprüfung mit lychee
+- Hinzufügen täglicher Produktionslinkprüfungen
 
 ### 2026-02-27
 
-- SEO-Meta-Tags hinzugefügt (Open Graph, Twitter Cards, JSON-LD)
-- Hero-Bilder und Auszüge zu allen Artikeln hinzugefügt
-- Automatische Übersetzungen verbessert (parallele Verarbeitung, Du-Form für Deutsch)
-- Client-seitige Suche mit Pagefind hinzugefügt
+- Hinzufügen von SEO-Meta-Tags (Open Graph, Twitter Cards, JSON-LD)
+- Hinzufügen von Hero-Bildern und Auszügen zu allen Artikeln
+- Verbesserung der automatischen Übersetzungen (parallele Verarbeitung, Du-Form für Deutsch)
+- Hinzufügen von clientseitiger Suche mit Pagefind
 
 ### 2026-02-28
 
-- Frontmatter-Validierung zur Build-Pipeline hinzugefügt (fehlende Daten, fehlerhafte Tags, nicht zitierte Emojis, herumirrende Klammern)
+- Hinzufügen der Frontmatter-Validierung zur Build-Pipeline (fehlende Daten, fehlerhafte Tags, unzitierte Emojis, verstreute Klammern)
+
+### 2026-12-22
+
+- Der Erklärer zur Riemannschen Vermutung öffnet sich auf Englisch oder Deutsch, je nachdem, in welcher Sprache du die Website liest
 
 Für eine detailliertere Ansicht, schau dir meinen [Commit-Verlauf](https://github.com/tillg/grtnr.com_src/commits/main/) an.
