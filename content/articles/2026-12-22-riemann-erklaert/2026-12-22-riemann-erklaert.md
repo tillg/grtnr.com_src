@@ -1,5 +1,5 @@
 ---
-date: 2026-12-28
+date: 2026-12-22
 title: "Die Riemann-Vermutung verstehen"
 excerpt: 167 Jahre offen, jetzt gibt es einen computergeprüften Beweis. Ich habe mir mit KI eine Erklärung der Riemann-Vermutung gebaut, für alle ohne Mathestudium.
 Tags: tech, math, ai
