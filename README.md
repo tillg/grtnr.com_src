@@ -14,7 +14,6 @@ In order to get things running
 - Install the required packages: `pip install -r .devcontainer/requirements.txt`
 - Install lychee for link checking: `brew install lychee`
 - Build it: `inv build`
-- Optional: `ln -s ../math_riemann _riemann` so `inv build` also adds the Riemann page at `/riemann/` (CI checks out `tillg/math_riemann` there)
 - In the dev process, you probably want to run it with live reloading: `inv livereload`
 
 To work in a Github Codespace, start a Codespace and build it with `inv build`.
@@ -33,6 +32,23 @@ This project uses invoke for task automation. Here are the available commands:
 - `inv preview` - Build production version of site
 - `inv clean-translations` - Remove all translation files and cache
 - `inv clean-translations-cache` - Remove only the translation cache file
+
+## Subsites
+
+Static pages from other git repos can be published below a path of this site. Add them to `subsites` in `site.json`:
+
+```json
+"subsites": [{ "repo": "tillg/math_riemann", "path": "riemann" }]
+```
+
+- `repo`: `owner/name` on GitHub, or any git URL. The default branch is used; the repo must hold ready-to-serve files (no build step), with `index.html` at its root.
+- `path`: where it appears, here `/riemann/`. `/en/riemann/`, `/de/riemann/` etc. redirect there. The build fails if other content already uses that path.
+
+`inv build`, `inv preview` and `inv livereload` fetch the latest version to `.build/subsites/<path>` and copy it to the output, without dotfiles and `README.md`. If a repo can't be fetched, CI fails; locally you get a warning.
+
+- **Private repos:** locally your own git credentials are used; in CI the `DEPLOYMENT_TOKEN` secret needs read access to the repo.
+- **Going live:** a push to a subsite repo doesn't trigger a deploy here. It goes live with the next build of this site.
+- **Local working copy:** to preview uncommitted changes, replace the checkout with a symlink: `rm -rf .build/subsites/riemann && mkdir -p .build/subsites && ln -s "$PWD/../math_riemann" .build/subsites/riemann`
 
 ## TODO
 

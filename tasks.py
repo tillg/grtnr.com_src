@@ -26,7 +26,7 @@ CONFIG = {
 
 
 def _run_garten_pipeline():
-    """Run the full garten pipeline (discover → process → assemble → render)."""
+    """Run the full garten pipeline, then add the subsites."""
     from garten.assemble import assemble as run_assemble
     from garten.assemble import write_artifacts as write_assemble_artifacts
     from garten.discover import discover as run_discover
@@ -43,8 +43,10 @@ def _run_garten_pipeline():
     write_assemble_artifacts(site, cfg["build_path"])
 
     from garten.render import render as run_render
+    from garten.subsites import add_subsites
 
     run_render(site, cfg)
+    add_subsites(cfg)
 
 
 @task
@@ -71,25 +73,10 @@ def search_index(c):
     )
 
 
-def add_riemann_page(src="_riemann", output=None):
-    """Copy the Riemann page (checkout of tillg/math_riemann) to output/riemann/."""
-    output = output or CONFIG["deploy_path"]
-    if not os.path.isdir(src):
-        logger.warning(f"{src} not found, skipping /riemann/")
-        return
-    shutil.copytree(
-        src,
-        os.path.join(output, "riemann"),
-        ignore=shutil.ignore_patterns(".*", "README.md"),
-        dirs_exist_ok=True,
-    )
-
-
 @task
 def build(c):
     """Build local version of site"""
     _run_garten_pipeline()
-    add_riemann_page()
     search_index(c)
     check_links(c)
 

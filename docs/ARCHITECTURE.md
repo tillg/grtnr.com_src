@@ -363,7 +363,7 @@ Steps:
 2. Setup Python 3.12 environment
 3. Install dependencies from requirements.txt
 4. Configure translation service
-5. Run build (inv build - includes link checking)
+5. Run build (inv build - includes subsites and link checking)
 6. Deploy to appropriate external repository
 7. Configure CNAME for custom domain
 ```
@@ -387,6 +387,8 @@ The primary configuration file. Static settings live in JSON; dynamic/environmen
 **Runtime values** like `BUILD_TIME` are computed by the config loader at startup.
 
 **Nested key override**: Use double underscores for nested keys: `GARTEN_TRANSLATION__ENABLED=true` maps to `translation.enabled`.
+
+**Subsites**: `subsites` lists other git repos to publish below a path of this site. `garten/subsites.py` fetches and copies them after the render phase, see [README](../README.md#subsites).
 
 ### Translation Configuration Files
 - **menu_translations.json**: Menu item translations (en/de/fr)

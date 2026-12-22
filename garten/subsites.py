@@ -1,0 +1,83 @@
+"""Subsites: publish static pages from other git repos below a path of this site."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path, PurePosixPath
+
+from .utils import get_logger
+
+logger = get_logger("subsites")
+
+
+def _git(*args: str) -> None:
+    # Never prompt for credentials: a build must fail or skip, not hang
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    subprocess.run(["git", *args], check=True, env=env)
+
+
+def _fetch(repo: str, checkout: Path) -> None:
+    """Bring *checkout* to the latest commit of *repo*'s default branch."""
+    # "owner/name" is short for a GitHub repo; anything else is a URL or path
+    if re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        repo = f"https://github.com/{repo}.git"
+    # Always init: without its own .git, git would act on the surrounding repo
+    _git("init", "-q", str(checkout))
+    _git("-C", str(checkout), "fetch", "-q", "--depth", "1", repo, "HEAD")
+    _git("-C", str(checkout), "checkout", "-q", "--force", "FETCH_HEAD")
+
+
+def _add_language_redirects(cfg: dict, path: PurePosixPath) -> None:
+    """Forward /<lang>/<path>/ to /<path>/: a subsite exists only once."""
+    ml = cfg.get("multilingual", {})
+    if not ml.get("enabled"):
+        return
+    for lang in ml["languages"]:
+        out_dir = cfg["output_path"] / lang / path
+        # Raises if the path is already taken, e.g. by an article
+        out_dir.mkdir(parents=True)
+        (out_dir / "index.html").write_text(
+            "<!DOCTYPE html>\n"
+            f'<html lang="{lang}"><head><meta charset="utf-8"><title>/{path}/</title>\n'
+            f'<meta http-equiv="refresh" content="0; url=/{path}/">\n'
+            f'<link rel="canonical" href="/{path}/"></head>\n'
+            f'<body><a href="/{path}/">/{path}/</a></body></html>\n',
+            encoding="utf-8",
+        )
+
+
+def add_subsites(cfg: dict) -> None:
+    """Copy every repo in ``cfg["subsites"]`` to its path in the output.
+
+    Repos are fetched to ``.build/subsites/<path>``. A symlink there (to a local
+    working copy) is used as it is. An unreachable repo fails the build in CI,
+    where deploying would remove the subsite; locally it only warns.
+    """
+    for subsite in cfg.get("subsites", []):
+        repo, path = subsite["repo"], PurePosixPath(subsite["path"])
+        if path.is_absolute() or not path.parts or ".." in path.parts:
+            raise ValueError(f"Invalid subsite path for {repo}: '{path}'")
+
+        checkout = cfg["build_path"] / "subsites" / path
+        if not checkout.is_symlink():
+            try:
+                _fetch(repo, checkout)
+            except subprocess.CalledProcessError as e:
+                if os.environ.get("GITHUB_ACTIONS"):
+                    raise RuntimeError(f"Cannot fetch subsite {repo}") from e
+                if not any(p.name != ".git" for p in checkout.glob("*")):
+                    logger.warning(f"Cannot fetch {repo}, skipping /{path}/")
+                    continue
+                logger.warning(f"Cannot fetch {repo}, using the last fetched version")
+
+        # Raises if the path is already taken, e.g. by an article
+        shutil.copytree(
+            checkout,
+            cfg["output_path"] / path,
+            ignore=shutil.ignore_patterns(".*", "README.md"),
+        )
+        _add_language_redirects(cfg, path)
+        logger.info(f"Added subsite {repo} at /{path}/")

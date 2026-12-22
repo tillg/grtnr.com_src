@@ -21,6 +21,7 @@
     ["Impressum", "/impressum"]
   ],
   "categories_in_index": [],
+  "subsites": [{ "repo": "tillg/math_riemann", "path": "riemann" }],
   "date_formats": {
     "en": "%B %-d, %Y",
     "de": "%-d %b %Y"

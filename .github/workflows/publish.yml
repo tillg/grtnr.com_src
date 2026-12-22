@@ -118,15 +118,13 @@ jobs:
             echo "Translations committed and pushed"
           fi
 
-      - name: Checkout Riemann page (copied to /riemann/ by inv build)
-        uses: actions/checkout@v4
-        with:
-          repository: tillg/math_riemann
-          token: ${{ secrets.DEPLOYMENT_TOKEN }}
-          path: _riemann
-
       - name: Build site
-        run: inv build
+        env:
+          # Lets git fetch private subsite repos (see "subsites" in site.json)
+          GH_TOKEN: ${{ secrets.DEPLOYMENT_TOKEN }}
+        run: |
+          gh auth setup-git
+          inv build
 
       - name: Upload site as artifact
         uses: actions/upload-artifact@v4
