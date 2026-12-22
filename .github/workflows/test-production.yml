@@ -1,9 +1,9 @@
 name: Test Production Site
 
 on:
-  schedule:
-    # Run weekly on Mondays at 06:00 UTC
-    - cron: "0 6 * * 1"
+  # Scheduled run disabled - trigger manually when needed
+  # schedule:
+  #   - cron: "0 6 * * 1"
   workflow_dispatch: # Allow manual triggers
 
 jobs:
