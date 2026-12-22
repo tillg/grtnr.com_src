@@ -62,6 +62,6 @@ status: published
 
 ### 2026-12-22
 
-- The Riemann hypothesis explainer opens in English or German, matching the language you are reading the site in
+- The Riemann hypothesis explainer opens in English or German, matching the language you are reading the site in, and in a new tab
 
 Fo a more detailed view, check my [commit history](https://github.com/tillg/grtnr.com_src/commits/main/).

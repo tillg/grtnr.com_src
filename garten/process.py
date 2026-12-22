@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 import markdown
@@ -148,16 +149,20 @@ def generate_summary(excerpt: str | None) -> str:
 # ---------------------------------------------------------------------------
 
 
-def process_external_links(html: str) -> str:
-    """Add target=_blank and rel=noopener noreferrer to external links."""
+def process_external_links(html: str, subsites: Sequence[str] = ()) -> str:
+    """Add target=_blank and rel=noopener noreferrer to external links.
+
+    Links to *subsites* (their paths, see ``subsites.py``) count as external.
+    """
     if not html:
         return html
 
+    external = ("http://", "https://", *(f"/{path}/" for path in subsites))
     soup = BeautifulSoup(html, "html.parser")
     modified = False
     for link in soup.find_all("a", href=True):
         href = link["href"]
-        if href.startswith("http://") or href.startswith("https://"):
+        if href.startswith(external):
             link["target"] = "_blank"
             link["rel"] = "noopener noreferrer"
             modified = True
@@ -170,7 +175,7 @@ def process_external_links(html: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _process_item(item: dict) -> None:
+def _process_item(item: dict, subsites: Sequence[str] = ()) -> None:
     """Process a single content item through all sub-phases."""
     source_path = Path(item["source_path"])
     content_dir = Path(item["content_dir"])
@@ -199,7 +204,7 @@ def _process_item(item: dict) -> None:
         item["summary"] = generate_summary(item.get("excerpt"))
 
     # 3.4 External links
-    html = process_external_links(html)
+    html = process_external_links(html, subsites)
 
     # Typogrify (smart quotes, proper dashes)
     html = typogrify(html)
@@ -212,7 +217,9 @@ def _process_item(item: dict) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _process_translation(item: dict, lang: str, translation_path: str) -> dict | None:
+def _process_translation(
+    item: dict, lang: str, translation_path: str, subsites: Sequence[str] = ()
+) -> dict | None:
     """Process a single translation file.
 
     Returns a dict with translated content and metadata, or None on error.
@@ -245,7 +252,7 @@ def _process_translation(item: dict, lang: str, translation_path: str) -> dict |
         html = fix_image_urls(html, url_prefix, adjacent_files)
 
     # 3.4 External links
-    html = process_external_links(html)
+    html = process_external_links(html, subsites)
 
     # Typogrify
     html = typogrify(html)
@@ -296,7 +303,7 @@ def _check_translation_staleness(item: dict, lang: str, translation_path: str) -
     return current_hash != stored_hash
 
 
-def _process_translations(item: dict) -> list[str]:
+def _process_translations(item: dict, subsites: Sequence[str] = ()) -> list[str]:
     """Process all translation files for a content item.
 
     Adds an ``item["translations"]`` dict keyed by language code.
@@ -316,7 +323,7 @@ def _process_translations(item: dict) -> list[str]:
             logger.warning(
                 f"Stale translation: {path} " f"(source changed since translation)"
             )
-        result = _process_translation(item, lang, path)
+        result = _process_translation(item, lang, path, subsites)
         if result:
             translations[lang] = result
 
@@ -341,16 +348,17 @@ def process(manifest: dict, cfg: dict) -> dict:
     ``summary`` (for articles), and ``translations`` (processed
     translation files).  Returns the same manifest dict, mutated.
     """
+    subsites = [subsite["path"] for subsite in cfg.get("subsites", [])]
     all_items = manifest["articles"] + manifest["pages"] + manifest["recipes"]
     for item in all_items:
-        _process_item(item)
+        _process_item(item, subsites)
 
     # 3.5 Process translations
     translatable = manifest["articles"] + manifest["pages"]
     trans_count = 0
     all_stale: list[str] = []
     for item in translatable:
-        stale = _process_translations(item)
+        stale = _process_translations(item, subsites)
         all_stale.extend(stale)
         trans_count += len(item.get("translations", {}))
 

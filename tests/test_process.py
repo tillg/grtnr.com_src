@@ -256,6 +256,13 @@ class TestProcessExternalLinks:
         result = process_external_links(html)
         assert 'target="_blank"' in result
 
+    def test_subsite_link_opens_in_new_tab(self):
+        for href in ("/riemann/", "/riemann/#x", "/riemann/en/"):
+            result = process_external_links(f'<a href="{href}">L</a>', ["riemann"])
+            assert 'target="_blank"' in result
+        html = '<a href="/riemann-article/">L</a>'
+        assert process_external_links(html, ["riemann"]) == html
+
     def test_internal_link_unchanged(self):
         html = '<a href="/about/">About</a>'
         result = process_external_links(html)
