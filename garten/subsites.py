@@ -83,6 +83,23 @@ def _add_language_redirects(cfg: dict, path: PurePosixPath) -> None:
         )
 
 
+def _add_google_analytics(cfg: dict, path: PurePosixPath) -> None:
+    """Track a subsite's pages like our own (see ``base.html``)."""
+    ga_id = cfg.get("google_analytics")
+    if not ga_id:
+        return
+    tag = (
+        "<script async"
+        f' src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>\n'
+        "<script>window.dataLayer = window.dataLayer || [];"
+        " function gtag() { dataLayer.push(arguments); }"
+        f" gtag('js', new Date()); gtag('config', '{ga_id}');</script>\n"
+    )
+    for page in (cfg["output_path"] / path).rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        page.write_text(html.replace("</head>", f"{tag}</head>", 1), encoding="utf-8")
+
+
 def add_subsites(cfg: dict) -> None:
     """Copy every repo in ``cfg["subsites"]`` to its path in the output.
 
@@ -113,5 +130,6 @@ def add_subsites(cfg: dict) -> None:
             cfg["output_path"] / path,
             ignore=shutil.ignore_patterns(".*", "README.md"),
         )
+        _add_google_analytics(cfg, path)
         _add_language_redirects(cfg, path)
         logger.info(f"Added subsite {repo} at /{path}/")

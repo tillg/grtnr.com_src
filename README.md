@@ -47,6 +47,7 @@ Static pages from other git repos can be published below a path of this site. Ad
 `inv build`, `inv preview` and `inv livereload` fetch the latest version to `.build/subsites/<path>` and copy it to the output, without dotfiles and `README.md`. If a repo can't be fetched, CI fails; locally you get a warning.
 
 - **Private repos:** locally your own git credentials are used; in CI the `DEPLOYMENT_TOKEN` secret needs read access to the repo.
+- **Google Analytics:** the build adds the tag with the ID from `site.json` to every page of a subsite. Don't add it in the subsite repo, or visits count twice.
 - **Links:** links to a subsite open in a new tab, like external links.
 - **Going live:** a push to a subsite repo doesn't trigger a deploy here. It goes live with the next build of this site.
 - **Local working copy:** to preview uncommitted changes, replace the checkout with a symlink: `rm -rf .build/subsites/riemann && mkdir -p .build/subsites && ln -s "$PWD/../math_riemann" .build/subsites/riemann`

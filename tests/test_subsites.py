@@ -161,6 +161,27 @@ def test_language_pages_lead_to_subsite_in_same_language(cfg, repo):
     assert (out / "de/article/index.html").read_text() == links
 
 
+def test_adds_google_analytics_to_every_page(cfg, repo):
+    (repo / "en").mkdir()
+    for page in ("index.html", "en/index.html"):
+        (repo / page).write_text("<head><title>T</title></head><body>ζ</body>")
+    _commit(repo)
+    cfg["google_analytics"] = "G-TEST"
+    add_subsites(cfg)
+    for page in ("index.html", "en/index.html"):
+        html = (cfg["output_path"] / "riemann" / page).read_text(encoding="utf-8")
+        head, body = html.split("</head>")
+        assert "googletagmanager.com/gtag/js?id=G-TEST" in head
+        assert "gtag('config', 'G-TEST')" in head
+        assert body == "<body>ζ</body>"
+
+
+def test_no_google_analytics_without_id(cfg):
+    add_subsites(cfg)
+    page = cfg["output_path"] / "riemann" / "index.html"
+    assert page.read_text() == "v1"
+
+
 def test_language_redirect_does_not_overwrite_content(cfg):
     cfg["multilingual"] = {"enabled": True, "languages": ["en"]}
     (cfg["output_path"] / "en" / "riemann").mkdir(parents=True)
